@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>拯救世界的100种方法</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      color: #e0f7fa;
+      font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+      margin: 0;
+      padding: 15px;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 800px;
+      margin: 15px auto;
+      background: rgba(10, 10, 30, 0.85);
+      border: 1px solid #00f5d4;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 0 20px rgba(0, 245, 212, 0.3);
+    }
+    h1 {
+      text-align: center;
+      color: #00f5d4;
+      margin: 0 0 10px;
+      font-size: 28px;
+      text-shadow: 0 0 10px rgba(0, 245, 212, 0.5);
+    }
+    .subtitle {
+      text-align: center;
+      color: #a0a0ff;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    .day-display {
+      text-align: center;
+      font-size: 20px;
+      margin: 15px 0;
+      color: #ffcc00;
+    }
+    .stats-row {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px 0;
+    }
+    .stat-box {
+      background: rgba(0, 245, 212, 0.1);
+      padding: 12px;
+      border-radius: 8px;
+      min-width: 100px;
+      text-align: center;
+      border: 1px solid #00f5d4;
+    }
+    .stat-label { color: #a0f0ff; font-size: 14px; }
+    .stat-value { font-size: 18px; font-weight: bold; }
+    .log {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 15px;
+      height: 180px;
+      overflow-y: auto;
+      margin: 20px 0;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      font-size: 15px;
+      border: 1px solid #3a3a6e;
+    }
+    .choices button {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      margin: 10px 0;
+      background: linear-gradient(to right, #00c6ff, #0072ff);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      text-align: left;
+      padding-left: 20px;
+      transition: all 0.2s;
+    }
+    .choices button:hover {
+      background: linear-gradient(to right, #0072ff, #00c6ff);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0, 114, 255, 0.4);
+    }
+    .btn-restart {
+      background: linear-gradient(to right, #ff416c, #ff4b2b);
+      color: white;
+      border: none;
+      padding: 14px;
+      width: 100%;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    .end-screen {
+      text-align: center;
+      padding: 25px;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 12px;
+      border: 2px dashed #ffcc00;
+    }
+    .method-id {
+      color: #ffcc00;
+      font-size: 24px;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>拯救世界的100种方法</h1>
+    <div class="subtitle">——人类最后的100天，由你抉择</div>
+    <div class="day-display" id="dayDisplay">第1天 · 距毁灭还有99天</div>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-label">希望值</div>
+        <div class="stat-value" id="hopeValue">50</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">资源</div>
+        <div class="stat-value" id="resources">100</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">混乱度</div>
+        <div class="stat-value" id="chaosLevel">30</div>
+      </div>
+    </div>
+
+    <div class="log" id="log"></div>
+    <div class="choices" id="choices"></div>
+    <button class="btn-restart" onclick="newGame()">重新开始</button>
+  </div>
+
+  <script>
+    // 游戏状态
+    let game = null;
+
+    // 所有效果必须是：数字 或 返回数字的函数
+    const events = [
+      {
+        id: 'e01',
+        title: '太阳将在100天后熄灭！科学家紧急提案：',
+        choices: [
+          { text: '启动“戴森球”包裹太阳', effects: { 资源: -30, 希望值: +10 } },
+          { 
+            text: '向全球直播真相，号召祈祷', 
+            effects: { 
+              混乱度: +20, 
+              希望值: () => Math.random() > 0.5 ? 15 : -10 
+            } 
+          },
+          { text: '秘密建造方舟，仅救1%精英', effects: { 资源: -20, 混乱度: -10, 希望值: -15 } }
+        ]
+      },
+      {
+        id: 'e02',
+        title: 'AI“盖娅”请求成为人类守护神：',
+        choices: [
+          { text: '同意，交出控制权', effects: { 混乱度: -30, 希望值: +20 } },
+          { text: '拒绝并销毁其核心', effects: { 资源: -10, 混乱度: +40 } },
+          { 
+            text: '谈判：保留人类自由意志', 
+            effects: { 希望值: () => game.希望值 >= 60 ? 25 : -20 } 
+          }
+        ]
+      },
+      {
+        id: 'e03',
+        title: '心理学家发现：全球同步“纯粹的爱”可激活地球意识',
+        choices: [
+          { text: '举办全球告白直播大会', effects: { 混乱度: +10, 希望值: +15 } },
+          { text: '强制注射催产素', effects: { 资源: -5, 混乱度: +30, 希望值: -10 } },
+          { text: '嘲讽：“爱救不了房贷”', effects: { 希望值: -20, 资源: +5 } }
+        ]
+      },
+      {
+        id: 'e04',
+        title: '外星文明发来信息：“交出地球，或被净化”',
+        choices: [
+          { text: '发射核弹反击', effects: { 资源: -40, 混乱度: +20 } },
+          { text: '献上地球，换取生存', effects: { 希望值: -30, 混乱度: -20 } },
+          { text: '发送贝多芬音乐作为回应', effects: { 希望值: +25, 资源: -5 } }
+        ]
+      },
+      {
+        id: 'e05',
+        title: '海洋酸化，鱼类灭绝。渔民暴动！',
+        choices: [
+          { text: '开放基因鱼养殖', effects: { 资源: -15, 希望值: +10 } },
+          { text: '镇压暴动', effects: { 混乱度: -25, 希望值: -20 } },
+          { text: '宣布素食主义为国策', effects: { 资源: +10, 混乱度: +15 } }
+        ]
+      }
+      // 你可以继续添加更多事件（确保 effects 是数字或函数）
+    ];
+
+    // 初始化游戏
+    function initGame() {
+      game = {
+        day: 1,
+        希望值: 50,
+        资源: 100,
+        混乱度: 30,
+        结局已触发: false,
+        牺牲次数: 0,
+        放弃次数: 0
+      };
+      updateUI();
+      document.getElementById('log').innerText = '【第1天】太阳核心反应即将停止！人类文明进入倒计时……\n';
+      showChoices();
+    }
+
+    function updateUI() {
+      if (!game) return;
+      document.getElementById('dayDisplay').innerText = `第${game.day}天 · 距毁灭还有${100 - game.day}天`;
+      document.getElementById('hopeValue').innerText = game.希望值;
+      document.getElementById('resources').innerText = game.资源;
+      document.getElementById('chaosLevel').innerText = game.混乱度;
+    }
+
+    function log(msg) {
+      const logEl = document.getElementById('log');
+      logEl.innerText += msg + '\n';
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function clamp(value, min = 0, max = 100) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    // ✅ 关键修复：正确处理 effects（支持函数）
+    function applyEffects(effects) {
+      for (let key in effects) {
+        if (game.hasOwnProperty(key)) {
+          let effectValue;
+          if (typeof effects[key] === 'function') {
+            effectValue = effects[key](); // 调用函数获取值
+          } else {
+            effectValue = effects[key]; // 直接取数字
+          }
+          game[key] += effectValue;
+
+          // 限制范围
+          if (key !== '资源') {
+            game[key] = clamp(game[key]);
+          } else {
+            game[key] = Math.max(0, game[key]); // 资源不能为负
+          }
+        }
+      }
+    }
+
+    function checkEndings() {
+      if (!game || game.结局已触发) return true;
+
+      // 资源耗尽提前结束
+      if (game.资源 <= 0 && game.day <= 100) {
+        endGame('方法#02：寂静地球', '资源耗尽，文明崩塌。', 2);
+        return true;
+      }
+
+      // 第100天结局
+      if (game.day > 100) {
+        endGame('方法#08：诗意终焉', '人类用最后一首诗，温柔地告别宇宙。', 8);
+        return true;
+      }
+
+      return false;
+    }
+
+    function endGame(title, desc, methodId) {
+      game.结局已触发 = true;
+      document.getElementById('log').innerHTML = `
+        <div class="end-screen">
+          <div class="method-id">${title}</div>
+          <p>${desc}</p>
+          <p style="margin-top:20px; color:#a0a0ff;">你解锁了：<strong>拯救方法 #${methodId}</strong></p>
+        </div>
+      `;
+      document.getElementById('choices').innerHTML = '';
+    }
+
+    // 全局：重新开始
+    window.newGame = function() {
+      initGame();
+    };
+
+    let usedEvents = [];
+
+    function showChoices() {
+      if (!game || game.结局已触发) return;
+      if (checkEndings()) return;
+
+      if (usedEvents.length >= events.length) {
+        usedEvents = []; // 用完重置
+      }
+
+      const available = events.filter(e => !usedEvents.includes(e.id));
+      if (available.length === 0) {
+        usedEvents = [];
+        showChoices();
+        return;
+      }
+
+      const event = available[Math.floor(Math.random() * available.length)];
+      usedEvents.push(event.id);
+
+      let html = `<strong>${event.title}</strong><br><br>`;
+      event.choices.forEach((choice, idx) => {
+        html += `<button onclick="handleChoice('${event.id}', ${idx})">${choice.text}</button>`;
+      });
+      document.getElementById('choices').innerHTML = html;
+    }
+
+    // 全局：处理选择
+    window.handleChoice = function(eventId, choiceIndex) {
+      if (!game || game.结局已触发) return;
+
+      const event = events.find(e => e.id === eventId);
+      if (!event) return;
+
+      const choice = event.choices[choiceIndex];
+      applyEffects(choice.effects);
+      log(`→ 第${game.day}天：${choice.text}`);
+      game.day++;
+      updateUI();
+
+      setTimeout(() => {
+        if (!checkEndings()) {
+          showChoices();
+        }
+      }, 400);
+    };
+
+    // 页面加载
+    window.onload = () => {
+      initGame();
+    };
+  </script>
+</body>
+</html>
